@@ -1,0 +1,37 @@
+services:
+  # ------------------------------------
+  # Development Environment
+  # Run with: docker-compose up development
+  # ------------------------------------
+  development:
+    build:
+      context: .
+      target: development
+    container_name: accessible_astro_dev
+    ports:
+      - "4321:4321"
+    volumes:
+      # Mount the source code for instant hot-reloading
+      - .:/app
+      # Anonymous volumes to prevent your host OS's node_modules/.astro cache 
+      # from overriding the Linux container's internal modules
+      - /app/node_modules
+      - /app/.astro
+    environment:
+      - NODE_ENV=development
+
+  # ------------------------------------
+  # Production Environment
+  # Run with: docker-compose up production
+  # ------------------------------------
+  production:
+    build:
+      context: .
+      target: production
+    container_name: accessible_astro_prod
+    ports:
+      # Maps local port 8080 to container's internal port 80 (Nginx)
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
